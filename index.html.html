@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDMX, According to Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --canopy:#16281F;
+    --canopy-2:#1F3A2E;
+    --canopy-3:#28483A;
+    --paper:#F4EFE1;
+    --clay:#C1633D;
+    --butter:#E8B84B;
+    --moss:#8AAE63;
+    --dusk:#8567A8;
+    --bark:#5C4632;
+    --line:rgba(244,239,225,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--canopy);
+    color:var(--paper);
+    font-family:'Work Sans',sans-serif;
+    line-height:1.6;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:600; letter-spacing:0.2px; margin:0;}
+  .eyebrow{
+    font-family:'Caveat',cursive;
+    font-size:20px;
+    color:var(--butter);
+    opacity:0.95;
+  }
+  a{color:var(--butter);}
+
+  /* ---------- organic leafy divider ---------- */
+  .leaf-divider{
+    width:100%;
+    line-height:0;
+    color:var(--canopy);
+  }
+  .leaf-divider svg{display:block; width:100%; height:44px;}
+  .leaf-divider.flip{transform:rotate(180deg);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:100px 24px 60px;
+    text-align:center;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 480px 320px at 12% 15%, rgba(138,174,99,0.30), transparent 60%),
+      radial-gradient(ellipse 420px 300px at 88% 10%, rgba(193,99,61,0.22), transparent 60%),
+      radial-gradient(ellipse 520px 360px at 50% 100%, rgba(133,103,168,0.18), transparent 60%),
+      var(--canopy);
+  }
+  .hero .leaf-top{position:absolute; top:26px; left:50%; transform:translateX(-50%); opacity:0.5;}
+  .hero h1{
+    font-size:clamp(48px,9vw,96px);
+    font-weight:600;
+    font-style:italic;
+    color:var(--paper);
+    position:relative;
+    z-index:1;
+  }
+  .hero .sub{
+    margin-top:20px;
+    font-size:clamp(16px,2.2vw,19px);
+    max-width:560px;
+    margin-left:auto;
+    margin-right:auto;
+    opacity:0.85;
+  }
+  .hero .flags{
+    margin-top:32px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .flag{
+    font-family:'Work Sans',sans-serif;
+    font-size:12.5px;
+    font-weight:500;
+    padding:7px 14px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(244,239,225,0.05);
+  }
+  .flag:nth-child(6n+1){border-color:rgba(232,184,74,0.5); background:rgba(232,184,74,0.1);}
+  .flag:nth-child(6n+2){border-color:rgba(193,99,61,0.5); background:rgba(193,99,61,0.1);}
+  .flag:nth-child(6n+3){border-color:rgba(138,174,99,0.5); background:rgba(138,174,99,0.1);}
+  .flag:nth-child(6n+4){border-color:rgba(133,103,168,0.5); background:rgba(133,103,168,0.1);}
+  .flag:nth-child(6n+5){border-color:rgba(217,113,74,0.5); background:rgba(217,113,74,0.1);}
+  .flag:nth-child(6n+6){border-color:rgba(138,174,99,0.5); background:rgba(138,174,99,0.1);}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(22,40,31,0.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    gap:4px;
+    padding:10px 16px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar{display:none;}
+  nav a{
+    flex:0 0 auto;
+    font-family:'Work Sans',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    color:var(--paper);
+    text-decoration:none;
+    padding:8px 14px;
+    border-radius:999px;
+    white-space:nowrap;
+    border:1px solid transparent;
+    opacity:0.85;
+  }
+  nav a:hover{border-color:var(--line); background:rgba(244,239,225,0.06); opacity:1;}
+
+  main{max-width:1080px; margin:0 auto; padding:0 20px;}
+  section{padding:64px 24px 20px; margin:0 -24px; border-radius:32px; position:relative;}
+  #cafes{background:radial-gradient(ellipse 620px 340px at 90% 0%, rgba(232,184,74,0.10), transparent 65%);}
+  #rooftop{background:radial-gradient(ellipse 620px 340px at 5% 0%, rgba(193,99,61,0.12), transparent 65%);}
+  #food{background:radial-gradient(ellipse 620px 340px at 90% 0%, rgba(217,113,74,0.12), transparent 65%);}
+  #bars{background:radial-gradient(ellipse 620px 340px at 5% 0%, rgba(133,103,168,0.14), transparent 65%);}
+  #todo{background:radial-gradient(ellipse 620px 340px at 90% 0%, rgba(138,174,99,0.13), transparent 65%);}
+  #hoods{background:radial-gradient(ellipse 620px 340px at 5% 0%, rgba(232,184,74,0.07), transparent 65%);}
+  .section-head{margin-bottom:28px; display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;}
+  .section-head h2{font-size:clamp(28px,4vw,40px); color:var(--paper); font-style:italic;}
+  .section-head .desc{opacity:0.75; max-width:620px; margin-top:8px; width:100%;}
+  .section-emoji{font-size:clamp(26px,4vw,38px); line-height:1; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.3));}
+
+  /* ---------- neighborhoods ---------- */
+  .hood-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:16px;
+  }
+  .hood-card{
+    background:rgba(244,239,225,0.045);
+    border:1px solid var(--line);
+    border-left:3px solid var(--moss);
+    border-radius:4px 14px 14px 4px;
+    padding:20px;
+  }
+  .hood-card h3{font-size:20px; margin:6px 0 10px; color:var(--paper); font-style:italic;}
+  .hood-card p{font-size:14.5px; opacity:0.8; margin:0;}
+
+  /* ---------- accordion ---------- */
+  details.cat{
+    border:1px solid var(--line);
+    border-radius:28px 12px 28px 12px;
+    background:rgba(244,239,225,0.035);
+    margin-bottom:16px;
+    overflow:hidden;
+    border-left-width:5px;
+    border-left-style:solid;
+    transition:border-radius .2s ease;
+  }
+  details.cat[open]{background:rgba(244,239,225,0.055); border-radius:28px;}
+  details.cat summary{
+    list-style:none;
+    cursor:pointer;
+    padding:20px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  details.cat summary::-webkit-details-marker{display:none;}
+  .summary-left{display:flex; align-items:center; gap:12px;}
+  .cat-emoji{font-size:22px; line-height:1;}
+  .cat-leaf{width:18px; height:18px; flex:0 0 auto; opacity:0.8;}
+  .summary-left h3{font-size:clamp(20px,3vw,25px); color:var(--paper); font-style:italic;}
+  .summary-count{font-family:'Work Sans',sans-serif; font-size:12px; opacity:0.55;}
+  .chev{transition:transform .25s ease; opacity:0.7;}
+  details.cat[open] .chev{transform:rotate(180deg);}
+  .cat-body{padding:0 22px 26px;}
+
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:16px;
+  }
+  .card{
+    position:relative;
+    background:#EFE7D3;
+    color:var(--bark);
+    border-radius:6px 18px 18px 18px;
+    padding:18px 16px 15px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.18);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-7px; left:16px;
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--dot-color, var(--canopy));
+    border:2px solid #EFE7D3;
+  }
+  .card .top-row{display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:4px;}
+  .card h4{font-family:'Fraunces',serif; font-weight:600; font-size:16.5px; line-height:1.25; margin:0; font-style:italic;}
+  .badge{
+    font-family:'Work Sans',sans-serif;
+    font-size:10px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    padding:3px 8px;
+    border-radius:999px;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .badge.must{background:var(--clay); color:var(--paper);}
+  .badge.rec{background:var(--moss); color:#16281F;}
+  .card p{font-size:13px; margin:9px 0 0; opacity:0.85;}
+  .card .tag{
+    display:inline-block;
+    margin-top:11px;
+    font-family:'Caveat',cursive;
+    font-size:15px;
+    color:var(--bark);
+    opacity:0.7;
+  }
+
+  /* ---------- map ---------- */
+  .filters{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .filter-btn{
+    font-family:'Work Sans',sans-serif;
+    font-size:12.5px;
+    font-weight:500;
+    padding:7px 13px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--paper);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    opacity:0.5;
+    transition:opacity .15s ease;
+  }
+  .filter-btn .dot{width:9px;height:9px;border-radius:50% 50% 50% 0;transform:rotate(45deg);}
+  .filter-btn.active{opacity:1; background:rgba(244,239,225,0.08);}
+  #map{
+    height:480px;
+    width:100%;
+    border-radius:16px;
+    border:1px solid var(--line);
+  }
+  .map-note{font-size:12.5px; opacity:0.55; margin-top:10px;}
+
+  footer{
+    text-align:center;
+    padding:50px 20px 60px;
+    font-family:'Caveat',cursive;
+    font-size:18px;
+    color:var(--butter);
+    opacity:0.8;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <svg class="leaf-top" width="120" height="34" viewBox="0 0 120 34" fill="none">
+    <path d="M2 20C20 2 40 2 60 20C80 2 100 2 118 20" stroke="#8AAE63" stroke-width="2" opacity="0.6"/>
+    <circle cx="60" cy="20" r="3" fill="#E8B84B"/>
+  </svg>
+  <svg width="90" height="140" viewBox="0 0 90 140" fill="none" style="position:absolute; left:2%; bottom:-10px; opacity:0.35;">
+    <path d="M10 140C10 100 30 60 20 10" stroke="#8AAE63" stroke-width="3" fill="none"/>
+    <path d="M20 40C20 40 42 34 46 18" stroke="#8AAE63" stroke-width="3" fill="none"/>
+    <path d="M18 70C18 70 -4 66 -10 50" stroke="#8AAE63" stroke-width="3" fill="none"/>
+    <path d="M16 100C16 100 38 96 44 82" stroke="#8AAE63" stroke-width="3" fill="none"/>
+    <circle cx="46" cy="18" r="5" fill="#E8B84B"/>
+  </svg>
+  <svg width="90" height="140" viewBox="0 0 90 140" fill="none" style="position:absolute; right:2%; bottom:-10px; opacity:0.30; transform:scaleX(-1);">
+    <path d="M10 140C10 100 30 60 20 10" stroke="#C1633D" stroke-width="3" fill="none"/>
+    <path d="M20 40C20 40 42 34 46 18" stroke="#C1633D" stroke-width="3" fill="none"/>
+    <path d="M18 70C18 70 -4 66 -10 50" stroke="#C1633D" stroke-width="3" fill="none"/>
+    <circle cx="46" cy="18" r="5" fill="#8567A8"/>
+  </svg>
+  <p class="eyebrow">recommendations for</p>
+  <h1>CDMX</h1>
+  <p class="sub">Cafés, parks, tacos, rooftops and things to do in Mexico City. <br>Recommendations from years of TikToks and personal experiences so some you've likely heard of but I hope this helps for first-time visitors :)</p>
+  <div class="flags">
+    <span class="flag">☕ cafés</span>
+    <span class="flag">🌇 rooftops</span>
+    <span class="flag">🌮 food</span>
+    <span class="flag">🍸 bars</span>
+    <span class="flag">🌳 parks</span>
+    <span class="flag">🗺️ map</span>
+  </div>
+</div>
+<div class="leaf-divider">
+  <svg viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0,20 C150,44 350,0 500,20 C650,40 850,0 1000,18 C1100,30 1150,10 1200,20 L1200,44 L0,44 Z" fill="#16281F"/></svg>
+</div>
+
+<nav>
+  <a href="#hoods">Neighborhoods</a>
+  <a href="#cafes">Cafés</a>
+  <a href="#rooftop">Rooftop Bars</a>
+  <a href="#food">Restaurants</a>
+  <a href="#bars">Bars</a>
+  <a href="#todo">Things to Do</a>
+  <a href="#map-section"> 🗺️Map</a>
+</nav>
+
+<main>
+
+  <section id="hoods">
+    <div class="section-head">
+      <p class="eyebrow">where to stay</p>
+      <h2>Base yourself here</h2>
+      <p class="desc">These four are all walkable and hold most of the list below.</p>
+    </div>
+    <div class="hood-grid" id="hoodGrid"></div>
+  </section>
+
+  <section id="cafes">
+    <div class="section-head">
+      <p class="eyebrow">first stop</p>
+      <h2>Cafés</h2>
+      <p class="desc">Great coffee, delicious pastries — most of these double as a decent breakfast stop. But really, you can't go wrong with ANY coffee shop you walk into.</p>
+    </div>
+    <div id="catCafes"></div>
+  </section>
+
+  <section id="rooftop">
+    <div class="section-head">
+      <p class="eyebrow">golden hour</p>
+      <h2>Rooftop Bars</h2>
+      <p class="desc">Sunset drinks with a view</p>
+    </div>
+    <div id="catRooftop"></div>
+  </section>
+
+  <section id="food">
+    <div class="section-head">
+      <p class="eyebrow">the whole point</p>
+      <h2>Restaurants &amp; Tacos</h2>
+      <p class="desc">Calories don't exist here. From tasting menus you book months out to the small taco stands with the juiciest tacos.</p>
+    </div>
+    <div id="catFood"></div>
+  </section>
+
+  <section id="bars">
+    <div class="section-head">
+      <p class="eyebrow">after dark</p>
+      <h2>Bars</h2>
+      <p class="desc">On par with the food, you cannot miss out on the bars. Reserve the well-known ones ahead, several routinely land on "world's best" lists.</p>
+    </div>
+    <div id="catBars"></div>
+  </section>
+
+  <section id="todo">
+    <div class="section-head">
+      <p class="eyebrow">get outside</p>
+      <h2>Things to Do</h2>
+      <p class="desc">Museums, parks, day trips, and so on.</p>
+    </div>
+    <div id="catTodo"></div>
+  </section>
+
+  <section id="map-section">
+    <div class="section-head">
+      <p class="eyebrow">find your way</p>
+      <h2>The Map</h2>
+      <p class="desc">Toggle categories on and off.<br>Pins are approximate, always worth double-checking the exact address before you go. <br>Like any big city, places close so be sure to Google all locations when creating your itinerary.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="map"></div>
+    <p class="map-note">Pin locations are best-effort placements for planning, not exact GPS. Tap a pin for the name and category.</p>
+  </section>
+
+</main>
+
+<div class="leaf-divider flip">
+  <svg viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0,20 C150,44 350,0 500,20 C650,40 850,0 1000,18 C1100,30 1150,10 1200,20 L1200,44 L0,44 Z" fill="#16281F"/></svg>
+</div>
+<footer>
+  I hope you enjoy <3<br>Last updated 08/2026 <br>Reach out with questions/recommendations or if you see a typo hehe
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ---------------- DATA ---------------- */
+
+const CATS = {
+  cafes:   {label:"Cafés",        color:"#E8B84B", emoji:"☕"},
+  rooftop: {label:"Rooftop Bars", color:"#C1633D", emoji:"🌇"},
+  food:    {label:"Restaurants",  color:"#D9714A", emoji:"🌮"},
+  bars:    {label:"Bars",         color:"#8567A8", emoji:"🍸"},
+  todo:    {label:"Things to Do", color:"#8AAE63", emoji:"🌳"}
+};
+
+/* drop category emojis into the section headers + nav for a little more life */
+document.querySelectorAll('.section-head').forEach(head=>{
+  const section = head.closest('section');
+  const map = {cafes:'cafes', rooftop:'rooftop', food:'food', bars:'bars', todo:'todo'};
+  const key = map[section && section.id];
+  if(key){
+    const em = document.createElement('span');
+    em.className = 'section-emoji';
+    em.textContent = CATS[key].emoji;
+    head.querySelector('h2').prepend(em, ' ');
+  }
+});
+document.querySelectorAll('nav a').forEach(a=>{
+  const id = a.getAttribute('href').replace('#','');
+  if(CATS[id]) a.textContent = CATS[id].emoji + ' ' + a.textContent;
+});
+
+const hoods = [
+  {name:"Roma Norte", desc:"Tree-lined, walkable, and the center of gravity for the list below - cafés, Rosetta, Contramar and half the bars are here."},
+  {name:"Condesa", desc:"Art Deco buildings ringing Parque México, quieter and greener than Roma, with its own strong café and bar scene."},
+  {name:"Polanco", desc:"Where the tasting-menu heavyweights (Pujol, Quintonil) and the museums (Soumaya, Jumex) live - polished and a bit more upscale."},
+  {name:"Juárez / Cuauhtémoc / Reforma", desc:"Right between the others - Handshake and a growing wave of new openings are here, all an easy walk to Roma."}
+];
+
+// must:true -> clay MUST badge. added:true -> our own addition, not from your list.
+const places = [
+  // ---- CAFES ----
+  {cat:"cafes", name:"Panadería Rosetta", must:true, coords:[19.4199,-99.1634], desc:"Possibly the most popular cafe in the city, famous for the guava roll. Line forms early, worth it and there are multiple locations", tag:"Roma Norte"},
+  {cat:"cafes", name:"Niddo", coords:[19.4183,-99.1618], desc:"Bright, plant-filled café good for a slower morning and solid coffee.", tag:"Roma Norte"},
+  {cat:"cafes", name:"Finca Don Porfirio", coords:[19.4357,-99.1412], desc:"Coffee spot with rooftop seating, go for the views of the Palacio de Bellas Artes. Note, it's on the 8th floor of the Sears store.", tag:"Roma Norte"},
+  {cat:"cafes", name:"Quentin", coords:[19.4160,-99.1690], desc:"Cozy neighborhood café, easy to post up at with a laptop or a book.", tag:"Roma / Condesa"},
+  {cat:"cafes", name:"Almanegra Café", coords:[19.4186,-99.1671], desc:"Local mini-chain with genuinely good, well-sourced coffee.", tag:"Roma Norte"},
+  {cat:"cafes", name:"Blend Station", coords:[19.4130,-99.1720], desc:"Ideal if you work-from-wifi. Third-wave coffee bar, a reliable Condesa pick when you want something quick and strong.", tag:"Condesa"},
+
+  // ---- ROOFTOP BARS ----
+  {cat:"rooftop", name:"Supra Roma", coords:[19.4185,-99.1610], desc:"Roma rooftop with good cocktails and city views, solid golden-hour stop.", tag:"Roma Norte"},
+  {cat:"rooftop", name:"Toledo Rooftop", coords:[19.4175,-99.1645], desc:"Relaxed rooftop lounge, easy to slide into after dinner nearby.", tag:"Roma Norte"},
+  {cat:"rooftop", name:"Salón Palomilla", coords:[19.4110,-99.1730], desc:"View of the literal sky as there's an opening on the ceiling. Located in Condesa with a lively, social crowd. It doubles as a late-night bar too.", tag:"Condesa"},
+  {cat:"rooftop", name:"Cityzen Bar", coords:[19.4330,-99.1950], desc:"Polished Sofitel Hotel rooftop in Polanco, good for a dressed-up evening. The late night city view is insane.", tag:"Polanco"},
+  {cat:"rooftop", name:"Terraza Catedral", coords:[19.4340,-99.1332], desc:"Rooftop right on the Zócalo, come for the view of the cathedral and the square lit up at night.", tag:"Centro Histórico"},
+
+  // ---- RESTAURANTS ----
+  {cat:"food", name:"Contramar", must:true, coords:[19.4235,-99.1655], desc:"The tuna tostadas and whole grilled fish with red-and-green salsa are the move. Go for a long lunch, reservation highly recommended.", tag:"Roma Norte"},
+  {cat:"food", name:"Taquería Orinoco", must:true, coords:[19.4110,-99.1745], desc:"Taco chain locals actually love. You cannot go wrong with this one.", tag:"Condesa"},
+  {cat:"food", name:"Quintonil", coords:[19.4318,-99.1948], desc:"Modern Mexican tasting menu, consistently ranked among the best restaurants in the world. Book well ahead.", tag:"Polanco"},
+  {cat:"food", name:"La Gruta", coords:[19.6912,-98.8420], desc:"Restaurant literally built inside a cave, right by the pyramids, good stop if you're doing Teotihuacan.", tag:"Teotihuacan area"},
+  {cat:"food", name:"Tacos La Once Mil", coords:[19.4150,-99.1636], desc:"Taco spot that just earned a Michelin star. The line is long, and they don't take reservations so be prepared to wait.", tag:"Roma"},
+  {cat:"food", name:"Gin Gin", coords:[19.4165,-99.1660], desc:"Roma spot for a casual dinner with drinks, easy to fold into a bar crawl. There are multiple locations.", tag:"Roma Norte"},
+  {cat:"food", name:"Maximo", coords:[19.4173,-99.1622], desc:"Market-driven French-Mexican bistro from Chef Eduardo García, a Roma classic.", tag:"Roma Norte"},
+  {cat:"food", name:"Expendio de Maíz", coords:[19.4157,-99.1616], desc:"No menu, no sign, just whatever's fresh that day, built around maiz. Come ready to eat, they serve you whatever they're making that round and will continue to serve you until you're done.", tag:"Roma Norte"},
+  {cat:"food", name:"Tacos Califa", coords:[19.4080,-99.1780], desc:"The Michelin-starred location is fine, but skip the wait any other Califa puesto around the city is just as good in my opinion.", tag:"Multiple locations"},
+  {cat:"food", name:"Pujol", coords:[19.4327,-99.1938], desc:"Chef Enrique Olvera's flagship - the mole madre, aged over a thousand days, is the thing you'll still be talking about later. Book far in advance.", tag:"Polanco"},
+  {cat:"food", name:"Pujol El Molino", coords:[19.4330,-99.1935], desc:"Pujol's tortillería counter next door. I love the avocado taco and chilaquiles but you can't go wrong with anything here. Come for brunch!", tag:"Polanco"},
+  {cat:"food", name:"Mi Compa Chava", coords:[19.4140,-99.1650], desc:"Casual, well-loved spot for classic antojitos and mariscos. Good for a low-key group meal. There will likely be a wait.", tag:"Roma"},
+  {cat:"food", name:"Churrería El Moro", coords:[19.4326,-99.1420], desc:"Churros and hot chocolate since 1935. Great for a sweet treat. There are multiple locations.", tag:"Centro Histórico"},
+  {cat:"food", name:"Rosetta", coords:[19.4197,-99.1636], desc:"Italian technique, Mexican ingredients, in a beautiful Roma house. Has a small menu, I would consider this a 2nd or 3rd visit to Mexico City stop.", tag:"Roma Norte"},
+
+  // ---- BARS ----
+  {cat:"bars", name:"Handshake", must:true, coords:[19.4244,-99.1648], desc:"Prohibition-era styled speakeasy that's topped world's-best-bar lists. Technical and amazing cocktails with a moody ambience. Reserve well ahead.", tag:"Juárez"},
+  {cat:"bars", name:"Hanky Panky", coords:[19.4413,-99.1580], desc:"Speakeasy-style bar known for the theatrics as much as the drinks.", tag:"San Rafael"},
+  {cat:"bars", name:"Tokyo Music Bar", coords:[19.4185,-99.1660], desc:"Japanese-inspired listening bar - vinyl, careful cocktails, low light.", tag:"Roma Norte"},
+  {cat:"bars", name:"El Departamento", coords:[19.4110,-99.1735], desc:"Rooftop/nightclub in Condesa - starts chill, gets loud later. Has multiple floors all with different music.", tag:"Condesa"},
+  {cat:"bars", name:"La Clandestina", coords:[19.4175,-99.1608], desc:"Mezcal-forward bar, unpretentious and a good starting point before a bigger night out.", tag:"Roma Norte"},
+  {cat:"bars", name:"Bar Brujas", coords:[19.4160,-99.1640], desc:"Roma neighborhood bar with a good, easy crowd. Witches-theme, great place to get together with girlfriends and plot against boys.", tag:"Roma"},
+  {cat:"bars", name:"Limantour", coords:[19.4177,-99.1600], desc:"One of the OG names in Mexico City's cocktail renaissance - still holds up. They have a small speakeasy room in the back, my personal fav.", tag:"Roma Norte"},
+  {cat:"bars", name:"Bar Mauro", coords:[19.4150,-99.1622], desc:"Low-key spot for a well-made drink without the production of the speakeasies. Delish!", tag:"Roma"},
+  {cat:"bars", name:"Tlecan", coords:[19.4115,-99.1750], desc:"Agave-spirit-focused bar in Condesa - good if you want to go deep on mezcal. Limited spots, get there early. Currently on the world best bars.", tag:"Condesa"},
+  {cat:"bars", name:"Salón Palomilla (bar)", coords:[19.4111,-99.1731], desc:"Also works as a straight-up night-out bar, not just golden hour.", tag:"Condesa"},
+  {cat:"bars", name:"Xaman Bar", coords:[19.4185,-99.1665], desc:"Truthfully, I have yet to visit but it's next on my list. You go and lmk.", tag:"Roma Norte · added pick"},
+
+  // ---- THINGS TO DO ----
+  {cat:"todo", name:"Museo Soumaya", coords:[19.4400,-99.2038], desc:"Striking silver building in Plaza Carso with a huge, eclectic art collection.", tag:"Polanco"},
+  {cat:"todo", name:"Castillo de Chapultepec", coords:[19.4204,-99.1817], desc:"Hilltop castle inside Chapultepec park, with murals and the best skyline view in the city. Carve out a few hours here.", tag:"Chapultepec"},
+  {cat:"todo", name:"Zócalo", coords:[19.4326,-99.1332], desc:"The main square - cathedral, Templo Mayor ruins, and the National Palace all right here.", tag:"Centro Histórico"},
+  {cat:"todo", name:"Coyoacán", coords:[19.3500,-99.1624], desc:"Cobblestoned, colorful, and home to Frida Kahlo's Casa Azul. Weekends bring an artist market to the plazas.", tag:"Sat–Sun afternoons"},
+  {cat:"todo", name:"Teotihuacán Pyramids", coords:[19.6925,-98.8438], desc:"Sun and Moon pyramids about an hour outside the city. Go early to beat both crowds and heat.", tag:"Day trip"},
+  {cat:"todo", name:"Hot Air Balloon over the Pyramids", coords:[19.6900,-98.8500], desc:"Sunrise balloon ride over Teotihuacán. Book ahead and be ready for the early morning alarm.", tag:"Day trip"},
+  {cat:"todo", name:"Lucha Libre", coords:[19.4258,-99.1553], desc:"Did you even visit Mexico City if you didn't go to Lucha Libre? Masked wrestling, full theater - go on a Friday night for the biggest crowd.", tag:"Doctores"},
+  {cat:"todo", name:"Xochimilco", coords:[19.2827,-99.1032], desc:"Colorful trajinera boats through the canals. Bring your own drinks and speaker, or rent from a boat vendor. The best time, drink responsively or don't have big plans for the rest of the day.", tag:"Xochimilco"},
+  {cat:"todo", name:"Reforma Sunday", coords:[19.4250,-99.1900], desc:"Every Sunday morning, Paseo de la Reforma closes to cars. Rent a bike or just walk/run the avenue.", tag:"Sundays, mornings"},
+  {cat:"todo", name:"Tolantongo", coords:[20.9333,-99.2667], desc:"Turquoise hot-spring pools carved into a canyon in Hidalgo - a longer day trip but worth it if you can swing it. I used AirBnb Experiences to book.", tag:"Day trip / overnight"},
+  {cat:"todo", name:"Museo Nacional de Antropología", coords:[19.4260,-99.1863], desc:"The Aztec Sun Stone and easily the best anthropology collection in the country.", tag:"Chapultepec"},
+  {cat:"todo", name:"Parque Quetzalcóatl", coords:[19.2465,-99.5936], desc:"Surreal, mosaic-covered serpent park outside the city - reservations required, I reached out to them via email.", tag:"Metepec · reservation required"},
+  {cat:"todo", name:"Biblioteca Vasconcelos", coords:[19.4453,-99.1382], desc:"A genuinely stunning floating-bookshelf megalibrary. Worth the visit even if you don't read a page. Do not use it to work-from-wifi, learned that the hard way.", tag:"Buenavista"},
+  {cat:"todo", name:"Museo Jumex", coords:[19.4406,-99.2043], desc:"Contemporary art museum next to Soumaya - check what's showing, the rotating exhibits are usually strong.", tag:"Polanco"},
+  {cat:"todo", name:"Parque México", coords:[19.4117,-99.1712], desc:"The green heart of Condesa. Art Deco benches, a dog park, and good people-watching.", tag:"Condesa"},
+  {cat:"todo", name:"Casa Luis Barragán", coords:[19.4033,-99.2015], desc:"The architect's UNESCO-listed home and studio - pink walls, color-blocked light, endlessly photogenic. Reserve ahead, tours are timed.", tag:"Tacubaya · added pick"},
+  {cat:"todo", name:"Mercado Roma", coords:[19.4183,-99.1630], desc:"Upscale food hall for when the group can't agree on one restaurant - good rooftop bar on top too.", tag:"Roma Norte · added pick"}
+];
+
+/* ---------------- RENDER: NEIGHBORHOODS ---------------- */
+const hoodGrid = document.getElementById('hoodGrid');
+hoods.forEach(h=>{
+  const el = document.createElement('div');
+  el.className = 'hood-card';
+  el.innerHTML = `<p class="eyebrow">stay / wander</p><h3>${h.name}</h3><p>${h.desc}</p>`;
+  hoodGrid.appendChild(el);
+});
+
+/* ---------------- RENDER: ACCORDIONS ---------------- */
+function renderCategory(catKey, mountId){
+  const items = places.filter(p=>p.cat===catKey);
+  const meta = CATS[catKey];
+  const wrap = document.createElement('details');
+  wrap.className = 'cat';
+  wrap.style.borderLeftColor = meta.color;
+  wrap.style.background = `linear-gradient(120deg, ${meta.color}14, transparent 55%)`;
+  if(catKey==='cafes') wrap.setAttribute('open','');
+  wrap.innerHTML = `
+    <summary>
+      <div class="summary-left">
+        <span class="cat-emoji">${meta.emoji}</span>
+        <svg class="cat-leaf" viewBox="0 0 24 24" fill="none"><path d="M4 20C4 12 10 4 20 4C20 14 12 20 4 20Z" fill="${meta.color}"/></svg>
+        <h3>${meta.label}</h3>
+        <span class="summary-count">${items.length} spots</span>
+      </div>
+      <span class="chev">▾</span>
+    </summary>
+    <div class="cat-body">
+      <div class="card-grid">
+        ${items.map(p=>`
+          <div class="card" style="--dot-color:${meta.color}">
+            <div class="top-row">
+              <h4>${p.name}</h4>
+              ${p.must ? '<span class="badge must">must</span>' : (p.added ? '<span class="badge rec">added</span>' : '')}
+            </div>
+            <p>${p.desc}</p>
+            <span class="tag">${p.tag}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById(mountId).appendChild(wrap);
+}
+renderCategory('cafes','catCafes');
+renderCategory('rooftop','catRooftop');
+renderCategory('food','catFood');
+renderCategory('bars','catBars');
+renderCategory('todo','catTodo');
+
+/* ---------------- MAP ---------------- */
+const map = L.map('map', {scrollWheelZoom:false}).setView([19.408,-99.168], 12);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+  subdomains: 'abcd',
+  maxZoom: 19
+}).addTo(map);
+
+const layerGroups = {};
+Object.keys(CATS).forEach(k => layerGroups[k] = L.layerGroup().addTo(map));
+
+places.forEach(p=>{
+  const color = CATS[p.cat].color;
+  const icon = L.divIcon({
+    className:'',
+    html:`<div style="width:16px;height:16px;background:${color};border:2px solid #F4EFE1;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
+    iconSize:[16,16],
+    iconAnchor:[8,16]
+  });
+  const marker = L.marker(p.coords, {icon});
+  marker.bindPopup(`<strong>${p.name}</strong><br>${CATS[p.cat].label}${p.must?' · must':''}${p.added?' · added pick':''}`);
+  marker.addTo(layerGroups[p.cat]);
+});
+
+/* filter buttons */
+const filtersEl = document.getElementById('filters');
+Object.entries(CATS).forEach(([key,meta])=>{
+  const btn = document.createElement('button');
+  btn.className = 'filter-btn active';
+  btn.innerHTML = `<span class="dot" style="background:${meta.color}"></span>${meta.label}`;
+  btn.addEventListener('click', ()=>{
+    const active = btn.classList.toggle('active');
+    if(active){ map.addLayer(layerGroups[key]); }
+    else { map.removeLayer(layerGroups[key]); }
+  });
+  filtersEl.appendChild(btn);
+});
+</script>
+</body>
+</html>
